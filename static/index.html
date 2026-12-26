@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New TDS - HTL TDS Builder</title>
+<style>
+@font-face{font-family:Fill;src:url(/fonts/FiraSans-Regular.ttf)}
+@font-face{font-family:Sep;src:url(/fonts/FiraSans-Regular.ttf)}
+:root{--red:#FF2B2B;--ink:#111;--mute:#5c5c5c;--line:#d9d9d9;--grey:#f1f1f1}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--grey)}
+header{background:#fff;border-bottom:3px solid var(--red);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+h1{font-size:21px;font-weight:300;margin:0;flex:1}h1 b{font-weight:700}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);align-items:start}
+aside{background:#fff;border-right:1px solid var(--line);padding:4px 24px 32px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+aside section{padding:18px 0;border-bottom:1px solid var(--line)}aside section:last-child{border:0}
+h2{font-size:16px;margin:0 0 8px;font-weight:700}
+p{margin:0 0 8px;color:var(--mute);font-size:14px}
+button,select,input[type=text]{font:inherit;border-radius:0}
+button{background:#fff;border:1px solid var(--ink);padding:8px 12px;cursor:pointer;color:var(--ink)}
+button:hover{background:var(--grey)}button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--red);border-color:var(--red);color:#111;font-weight:700}button.main:hover{background:#ff5050}
+button.link{border:0;padding:2px 0;text-decoration:underline;background:none;font-size:14px}
+:focus-visible{outline:3px solid #111;outline-offset:2px}
+aside .stack{display:grid;gap:8px}
+label{display:block;font-size:14px;font-weight:600}label select,label input{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #888;background:#fff;font-weight:400}
+.file{font-size:14px;margin-top:8px;overflow-wrap:anywhere;border-left:3px solid var(--red);padding-left:8px}
+#stage{padding:24px;max-width:900px;width:100%;margin:0 auto}
+.group{margin-bottom:32px}.group>h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.empty{border:1px dashed #999;padding:20px;color:var(--mute);background:#fafafa}
+.page{margin-bottom:20px}
+.sheet{position:relative;background:#fff;border:1px solid var(--line);container-type:inline-size;overflow:hidden}
+.sheet img{display:block;width:100%;height:100%}
+.sheet.fill{cursor:crosshair}
+#tools{position:sticky;top:62px;z-index:4;background:var(--grey);padding:10px 0;margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}
+#tools button{padding:6px 12px}#tools button[aria-pressed=true]{background:#111;color:#fff}#hint{color:var(--mute)}
+.shape textarea{display:none!important}.shape i{position:absolute;inset:0}
+.shape.highlight{mix-blend-mode:multiply}.shape.highlight i{background:#ffed00}.shape.box2 i{border:.25cqw solid #26336b;pointer-events:none}
+.shape:hover,.shape:focus-within{outline:1px dashed #111}
+.box.remark textarea{background:#ffd100;outline:1px solid #111;outline-offset:3px;box-shadow:0 0 0 3px #ffd100}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;font-size:14px;color:var(--mute)}
+.gone{display:flex;justify-content:space-between;align-items:center;border:1px dashed #999;padding:8px 12px;font-size:14px;color:var(--mute);margin-bottom:20px}
+.sep{aspect-ratio:612/792}
+.sep i{position:absolute;inset:5.4% 6%;border:.33cqw solid #26336b}
+.sep span{position:absolute;left:10%;right:10%;top:47%;transform:translateY(-50%);text-align:center;font:5.9cqw Sep}
+.box{position:absolute;white-space:nowrap}
+.box textarea{display:block;font-family:Fill;line-height:1.2;border:0;padding:0;margin:0;background:rgba(255,43,43,.10);outline:1px solid var(--red);resize:none;overflow:hidden;white-space:pre;color:#000;field-sizing:content;min-width:3em}
+.tools{position:absolute;bottom:100%;left:-1px;display:none;background:#111;margin-bottom:1px}
+.box:focus-within .tools,.box:hover .tools{display:flex}.remark .tools{margin-bottom:4px}
+.box:hover,.box:focus-within{z-index:3}
+.tools button{background:#111;color:#fff;border:0;padding:3px 9px;font-size:13px}.tools .move{cursor:move;touch-action:none}
+.low .tools{bottom:auto;top:100%;margin:1px 0 0}
+dialog{border:0;padding:0;width:min(1100px,94vw);height:92vh;max-height:none}dialog::backdrop{background:rgba(0,0,0,.6)}
+.review{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:100%}
+#proof{overflow:auto;background:var(--grey);padding:20px}#proof figure{margin:0 0 16px}#proof img{width:100%;display:block;border:1px solid var(--line);background:#fff}#proof figcaption{font-size:13px;color:var(--mute);padding:4px 0}
+.checks{padding:24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.checks .tick{font-weight:400;display:flex;gap:10px;align-items:flex-start}.tick input{width:18px;height:18px;margin:2px 0 0;flex:none;display:block}
+#msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;max-width:90vw;z-index:20;border-left:4px solid var(--red)}
+#endbar{display:flex;gap:12px;justify-content:flex-end;border-top:1px solid #999;padding-top:20px}
+#pv{width:100vw;max-width:none;height:100vh;background:#4a4a4a}#pv[open]{display:flex;flex-direction:column}
+.pvbar{background:#fff;border-bottom:3px solid var(--red);padding:10px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pvbar h2{margin:0}#pvn{flex:1;color:var(--mute);font-size:14px}#zval{min-width:46px;text-align:center;font-size:14px}
+#pvpages{flex:1;overflow:auto;padding:24px;outline:0}#pvpages img{display:block;margin:0 auto 20px;background:#fff;min-height:200px}
+[hidden]{display:none!important}
+@media(max-width:800px){main,.review{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;border-right:0}#stage{padding:16px}.review{height:auto}dialog{overflow:auto}#proof{max-height:55vh}}
+header a:not(.new){color:var(--ink);background:#fff;border:1px solid var(--ink);padding:8px 14px;text-decoration:none;white-space:nowrap}header a:not(.new):hover{background:var(--grey)}
+@media(max-width:700px){header{flex-wrap:wrap;gap:10px}}
+</style></head><body>
+<header><h1><b>HTL</b> TDS Builder</h1><a href="/">All TDS</a><a href="/library">TDS library</a><span id="count"></span><button id="preview" disabled>Preview PDF</button><button class="main" id="finish" disabled>Check and finish</button></header>
+<main><aside>
+<section><h2>1. Template</h2><div class="stack"><button data-up="template" data-src="Consultant">Upload template by consultant</button><button data-up="template" data-src="Customer">Upload template by customer</button></div><div class="file" id="f-template" hidden></div></section>
+<section><h2>2. BOQ</h2><div class="stack"><button data-up="boq">Upload BOQ</button></div><div class="file" id="f-boq" hidden></div></section>
+<section><h2>3. Make list</h2><div class="stack"><button data-up="make">Upload make list</button></div><div class="file" id="f-make" hidden></div></section>
+<section><h2>4. TDS</h2><div class="stack"><label>Product type<select id="product"></select></label><label>Make<select id="maker" disabled></select></label><label id="filewrap" hidden>TDS file<select id="tdsfile"></select></label><p id="none" hidden></p><button id="uptds" hidden>Upload its TDS</button><button id="addtds" disabled>Add this TDS</button></div><p style="margin-top:8px">You can add more than one, such as pipe and its insulation. Product or make not listed? <a href="/library" target="_blank">Add it in the TDS library</a>.</p><div id="f-tds" class="stack"></div></section>
+<section><h2>Separator pages</h2><p>Optional. Each one goes just before its section.</p><div class="stack"><label>Add page<select id="addsep"></select></label></div></section>
+</aside><div id="stage"><div id="tools" role="toolbar" aria-label="Mark up pages"></div><p id="editing" hidden></p><div id="pages"></div><div id="endbar" hidden><button id="preview2">Preview PDF</button><button class="main" id="finish2">Check and finish</button></div></div></main>
+<input type="file" id="tdspicker" hidden accept=".pdf"><input type="file" id="picker" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+<dialog id="pv" aria-labelledby="pvt"><div class="pvbar"><h2 id="pvt">Preview</h2><span id="pvn" role="status"></span><button id="zout" aria-label="Zoom out">−</button><span id="zval">100%</span><button id="zin" aria-label="Zoom in">+</button><button id="pvclose">Go back and edit</button><button class="main" id="pvfinish">Check and finish</button></div><div id="pvpages" tabindex="0"></div></dialog>
+<dialog id="review" aria-labelledby="rt"><div class="review"><div id="proof"></div><div class="checks">
+<h2 id="rt">Check this PDF before you use it</h2><p>These are the exact pages in the final file. Scroll through all of them.</p>
+<div id="warn"></div>
+<label class="tick"><input type="checkbox">Template details are filled in and correct</label>
+<label class="tick"><input type="checkbox">BOQ and make list are the right ones for this product</label>
+<label class="tick"><input type="checkbox">Every TDS needed is here, with the right product, make and model, and the make is on this project’s make list</label>
+<label class="tick"><input type="checkbox">No page is missing, extra or out of order</label>
+<label>File name<input type="text" id="fname"></label>
+<button class="main" id="download" disabled>Save and download PDF</button><button id="back">Go back and edit</button><p id="saved" role="status" hidden>Saved. You can find it any time in <a href="/">All TDS</a>.</p></div></div></dialog>
+<div id="msg" role="status" hidden></div>
+<script>
+const $=s=>document.querySelector(s), ORDER=['template','boq','make','tds'];
+const TITLE={template:'Template',boq:'BOQ',make:'Make list',tds:'TDS'}, SEP={boq:'BOQ',make:'Make List',tds:'Technical Data Sheet'};
+const S={template:[],boq:[],make:[],tds:[]}, seps={};
+const TOOLS={text:['Text','Click on a page and type.'],tick:['Tick','Click where the tick should go.'],highlight:['Highlight','Drag across the words to highlight.'],box:['Box','Drag to draw a box.'],remark:['HTL remark','Click on a page and type the remark. Press Enter for a new line.']};
+let tool='text';
+let lib={},builtId=null,msgTimer;
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+function say(t,stay){clearTimeout(msgTimer);$('#msg').textContent=t;$('#msg').hidden=!t;if(t&&!stay)msgTimer=setTimeout(()=>$('#msg').hidden=true,7000)}
+async function api(url,opt){let r;try{r=await fetch(url,opt)}catch{throw Error('The tool is not responding. Check that it is still running.')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Something went wrong. Please try again.');return j}
+const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const typed=d=>d.boxes.some(b=>!b.hint||b.text.trim());
+const kept=k=>S[k].reduce((n,d)=>n+d.pages.length-d.removed.size,0);
+function addDoc(k,d,source){d={...d,source,removed:new Set(),boxes:(d.fields||[]).map(f=>({...f}))};k=='tds'?S.tds.push(d):S[k]=[d];render()}
+function removeDoc(k,d){if(typed(d)&&!confirm('Remove this file and everything you added on it?'))return;S[k]=S[k].filter(x=>x!=d);render()}
+
+// uploads
+let target;
+document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{target=b.dataset;$('#picker').value='';$('#picker').click()});
+$('#picker').onchange=async e=>{const f=e.target.files[0];if(!f)return;const {up,src}=target;
+ if(S[up].some(typed)&&!confirm('Replace this file? What you added on the current one will be lost.'))return;
+ const fd=new FormData();fd.append('file',f);say('Adding '+f.name+'…',true);
+ try{addDoc(up,await api('/api/upload/'+up,{method:'POST',body:fd}),src);say('')}catch(x){say(x.message)}};
+
+// library
+function options(sel,first,items){sel.replaceChildren(new Option(first,''),...items.map(i=>new Option(i,i)))}
+async function loadLib(){try{lib=await api('/api/library')}catch(x){return say(x.message)}
+ const p=$('#product').value,m=$('#maker').value,f=$('#tdsfile').value,types=Object.keys(lib);options($('#product'),types.length?'Select product type':'TDS library is empty',types);
+ if(lib[p]){$('#product').value=p;makes();if(lib[p][m]){$('#maker').value=m;files();if(lib[p][m].includes(f))$('#tdsfile').value=f}}ready()}
+const ready=()=>$('#addtds').disabled=!$('#tdsfile').value;
+function makes(){const p=$('#product').value,m=Object.keys(lib[p]||{});options($('#maker'),p?'Select make':'',m);
+ for(const o of $('#maker').options)if(o.value&&!lib[p][o.value].length)o.textContent+=' (no TDS yet)';
+ $('#maker').disabled=!m.length;files()}
+function files(){const m=$('#maker').value,f=lib[$('#product').value]?.[m]||[];$('#filewrap').hidden=f.length<2;options($('#tdsfile'),`Select one of ${f.length} files`,f);if(f.length==1)$('#tdsfile').value=f[0];
+ $('#none').hidden=$('#uptds').hidden=!m||!!f.length;$('#none').textContent=`There is no TDS for ${m} yet. Upload it once and it stays in the library.`;ready()}
+$('#product').onchange=makes;$('#maker').onchange=files;
+$('#uptds').onclick=()=>{$('#tdspicker').value='';$('#tdspicker').click()};
+$('#tdspicker').onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append('product',$('#product').value);fd.append('make',$('#maker').value);fd.append('file',f);say('Saving to the library…',true);
+ try{await api('/api/library/upload',{method:'POST',body:fd});await loadLib();say('Saved to the library. Now click “Add this TDS”.')}catch(x){say(x.message)}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLib()});
+$('#tdsfile').onchange=ready;
+$('#addtds').onclick=async()=>{const product=$('#product').value,make=$('#maker').value,file=$('#tdsfile').value,source=product+', '+make;
+ if(S.tds.some(d=>d.source==source&&d.file==file))return say('That TDS is already added.');
+ $('#addtds').disabled=true;say('Getting the TDS…',true);
+ try{addDoc('tds',{...await post('/api/library/pick',{product,make,file}),file},source);say('TDS added.')}catch(x){say(x.message)}ready()};
+
+// separators
+$('#addsep').onchange=e=>{const v=e.target.value;if(v=='all')Object.assign(seps,SEP);else if(v)seps[v]=SEP[v];render()};
+function sepOptions(){const left=Object.keys(SEP).filter(k=>!seps[k]);$('#addsep').replaceChildren(new Option(left.length?'Choose a separator':'All separators added',''),...left.map(k=>new Option(SEP[k],k)));
+ if(left.length>1)$('#addsep').add(new Option('All separators','all'));$('#addsep').disabled=!left.length}
+
+// page view
+function drawTools(){$('#tools').replaceChildren(...Object.entries(TOOLS).map(([k,[t]])=>{const b=el('button',{textContent:t,onclick(){tool=k;drawTools()}});b.setAttribute('aria-pressed',tool==k);return b}),el('span',{id:'hint',textContent:TOOLS[tool][1]}))}
+const lower=k=>k=='tds'||k=='boq'?TITLE[k]:TITLE[k].toLowerCase();
+function render(){let total=0;const stage=$('#pages');stage.replaceChildren();
+ for(const k of ORDER){const g=el('section',{className:'group'},el('h2',{},TITLE[k]));
+  if(seps[k]){total++;const s=el('div',{className:'sheet sep'},el('i'),el('span',{textContent:seps[k]}));
+   g.append(el('div',{className:'page'},s,el('div',{className:'bar'},'Separator page',el('button',{textContent:'Delete page',onclick(){delete seps[k];render()}}))))}
+  if(!S[k].length)g.append(el('div',{className:'empty',textContent:k=='tds'?'Select a product type and make, then add the TDS.':`No ${lower(k)} added yet.`}));
+  const list=$('#f-'+k);list.replaceChildren();if(k!='tds')list.hidden=!S[k].length;
+  S[k].forEach((d,i)=>{const label=(d.source?d.source+': ':'')+d.name;
+   if(k=='tds'){const row=el('div',{className:'file'},label,el('br'));
+    if(i)row.append(el('button',{className:'link',textContent:'Move up',onclick(){S.tds.splice(i,1);S.tds.splice(i-1,0,d);render()}}),'  ');
+    row.append(el('button',{className:'link',textContent:'Remove',onclick:()=>removeDoc(k,d)}));list.append(row)}else list.textContent=label;
+   g.append(el('div',{className:'bar'},label,el('button',{className:'link',textContent:'Remove file',onclick:()=>removeDoc(k,d)})));
+   d.pages.forEach((size,n)=>{const label=`Page ${n+1} of ${d.pages.length}`;
+    if(d.removed.has(n))return g.append(el('div',{className:'gone'},label+' deleted',el('button',{className:'link',textContent:'Restore',onclick(){d.removed.delete(n);render()}})));
+    total++;const sh=el('div',{className:'sheet'});sh.style.aspectRatio=size[0]+'/'+size[1];
+    sh.append(el('img',{src:`/api/page/${d.id}/${n}.png`,alt:`${TITLE[k]}, ${label}`,loading:'lazy',draggable:false}));
+    fillable(sh,d,n,size);
+    g.append(el('div',{className:'page'},sh,el('div',{className:'bar'},label,el('button',{textContent:'Delete page',onclick(){d.removed.add(n);render()}}))))})});
+  stage.append(g)}
+ sepOptions();$('#count').textContent=total?total+(total==1?' page':' pages'):'';const none=!ORDER.some(kept);$('#finish').disabled=$('#preview').disabled=none;$('#endbar').hidden=none}
+
+// marks on pages: positions are kept in PDF points from the top left
+function fillable(sh,d,n,[W,H]){sh.classList.add('fill');d.boxes.filter(b=>b.page==n).forEach(b=>addBox(sh,d,b,W,H));
+ const at=e=>{const r=sh.getBoundingClientRect();return[Math.min(W,Math.max(0,(e.clientX-r.left)/r.width*W)),Math.min(H,Math.max(0,(e.clientY-r.top)/r.height*H))]};
+ const img=sh.querySelector('img');
+ img.onclick=e=>{if(tool=='highlight'||tool=='box')return;const[x,y]=at(e),tick=tool=='tick',size=tick?10:11;
+  const b={type:tool=='remark'?'remark':'text',page:n,x:tick?Math.max(0,x-3):x,y:Math.max(0,y-size*(tick?.25:.6)),size,text:tick?'√':tool=='remark'?'HTL Remark: ':''};
+  d.boxes.push(b);const t=addBox(sh,d,b,W,H);if(!tick){t.focus();t.selectionStart=t.value.length}};
+ img.onpointerdown=e=>{if(tool!='highlight'&&tool!='box'||e.button)return;e.preventDefault();img.setPointerCapture(e.pointerId);
+  const[x0,y0]=at(e),b={type:tool,page:n,x:x0,y:y0,w:0,h:0,text:''};let box;
+  img.onpointermove=m=>{const[x,y]=at(m);b.x=Math.min(x,x0);b.y=Math.min(y,y0);b.w=Math.abs(x-x0);b.h=Math.abs(y-y0);box?.remove();box=addBox(sh,d,b,W,H).parentElement};
+  img.onpointerup=img.onpointercancel=()=>{img.onpointermove=img.onpointerup=img.onpointercancel=null;if(b.w>3&&b.h>3)d.boxes.push(b);else box?.remove()}}}
+function addBox(sh,d,b,W,H){const shape=b.type=='highlight'||b.type=='box',t=el('textarea',{value:b.text,rows:1,spellcheck:false,placeholder:b.hint||'Type here',title:b.hint||''});t.setAttribute('aria-label',b.hint||'Text on page');
+ const box=el('div',{className:'box'+(shape?' shape '+(b.type=='box'?'box2':'highlight'):b.type=='remark'?' remark':'')});
+ const place=()=>{box.style.left=b.x/W*100+'%';box.style.top=b.y/H*100+'%';box.classList.toggle('low',b.y<H*.05);
+  if(shape){box.style.width=b.w/W*100+'%';box.style.height=b.h/H*100+'%';return}
+  t.style.fontSize=b.size/W*100+'cqw';t.style.minWidth=b.text?'1ch':'';if(!CSS.supports('field-sizing','content')){t.rows=t.value.split('\n').length;t.cols=Math.max(2,...t.value.split('\n').map(l=>l.length+1))}};
+ const drop=()=>{const i=d.boxes.indexOf(b);if(i>=0)d.boxes.splice(i,1);box.remove()};
+ const btn=(text,label,fn)=>{const x=el('button',{textContent:text,title:label,onclick:fn});x.setAttribute('aria-label',label);return x};
+ const to=(x,y)=>{b.x=Math.min(W-5,Math.max(0,x));b.y=Math.min(H-5,Math.max(0,y));place()};
+ const move=btn('Move','Move');move.classList.add('move');
+ move.onpointerdown=e=>{e.preventDefault();move.setPointerCapture(e.pointerId);const r=sh.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,x=b.x,y=b.y;
+  move.onpointermove=m=>to(x+(m.clientX-sx)/r.width*W,y+(m.clientY-sy)/r.height*H);move.onpointerup=move.onpointercancel=()=>move.onpointermove=null};
+ move.onkeydown=e=>{const s={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(s){e.preventDefault();to(b.x+s[0],b.y+s[1])}};
+ const tools=el('div',{className:'tools'},move);
+ if(!shape)tools.append(btn('A−','Smaller text',()=>{b.size=Math.max(5,b.size-1);place()}),btn('A+','Larger text',()=>{b.size=Math.min(60,b.size+1);place()}));
+ tools.append(btn('Delete','Delete',drop));
+ t.oninput=()=>{b.text=t.value;place()};
+ box.addEventListener('focusout',e=>{if(!shape&&!box.contains(e.relatedTarget)&&!b.text.trim()&&!b.hint)setTimeout(()=>{if(!box.matches(':hover')&&!box.contains(document.activeElement))drop()},150)});
+ if(shape)box.append(el('i'));box.append(t,tools);sh.append(box);place();return t}
+
+// review
+const ticks=[...document.querySelectorAll('.tick input')];
+function gate(){$('#download').disabled=!ticks.every(t=>t.checked)}ticks.forEach(t=>t.onchange=gate);
+async function build(){const parts=[];
+ for(const k of ORDER){if(seps[k])parts.push({separator:seps[k]});for(const d of S[k])parts.push({id:d.id,pages:d.pages.map((_,n)=>n).filter(n=>!d.removed.has(n)),boxes:d.boxes})}
+
+ const sizes=ORDER.flatMap(k=>[...(seps[k]?[[612,792]]:[]),...S[k].flatMap(d=>d.pages.filter((_,n)=>!d.removed.has(n)))]);
+ return {...await post('/api/build',{parts}),sizes}}
+const busy=b=>['#finish','#finish2','#preview','#preview2'].forEach(q=>$(q).disabled=b);
+// full-screen preview of the exact final pages
+let zoom=1;
+function setZoom(z){zoom=Math.min(2.5,Math.max(.5,z));$('#zval').textContent=Math.round(zoom*100)+'%';const b=$('#pvpages'),at=b.scrollTop/b.scrollHeight;b.querySelectorAll('img').forEach(i=>{i.style.width=i.dataset.w*zoom+'px'});b.scrollTop=at*b.scrollHeight}
+async function preview(){busy(true);say('Putting the PDF together…',true);
+ try{const r=await build(),box=$('#pvpages'),W=Math.min(900,innerWidth-64);
+  box.replaceChildren(...Array.from({length:r.count},(_,n)=>{const i=el('img',{src:`/api/page/${r.id}/${n}.png`,loading:'lazy',alt:`Final page ${n+1}`});i.dataset.w=W;i.dataset.n=n+1;if(r.sizes[n]){i.style.aspectRatio=r.sizes[n].join('/');i.style.minHeight=0}return i}));
+  say('');$('#pv').showModal();box.scrollTop=0;setZoom(1);pageNo(r.count);box.onscroll=()=>pageNo(r.count);box.focus()}
+ catch(x){say(x.message)}busy(false)}
+function pageNo(c){const b=$('#pvpages'),m=b.getBoundingClientRect().top+b.clientHeight/3;let n=1;for(const i of b.children)if(i.getBoundingClientRect().top<=m)n=+i.dataset.n;if(b.scrollTop+b.clientHeight>=b.scrollHeight-4&&b.scrollTop>0)n=c;$('#pvn').textContent=`Page ${n} of ${c}`}
+$('#preview').onclick=$('#preview2').onclick=preview;$('#pvclose').onclick=()=>$('#pv').close();
+$('#pvfinish').onclick=()=>{$('#pv').close();$('#finish').click()};$('#finish2').onclick=()=>$('#finish').click();
+$('#zin').onclick=()=>setZoom(zoom+.25);$('#zout').onclick=()=>setZoom(zoom-.25);
+
+$('#finish').onclick=async()=>{busy(true);say('Putting the PDF together…',true);
+ try{const r=await build();builtId=r.id;$('#saved').hidden=true;
+  const w=ORDER.filter(k=>!kept(k)).map(k=>`There is no ${lower(k)} in this PDF.`);
+  const blank=S.template.reduce((n,d)=>n+d.boxes.filter(b=>b.hint&&!b.text.trim()&&!d.removed.has(b.page)).length,0);if(blank)w.push(`${blank} template ${blank==1?'field is':'fields are'} still blank.`);
+  $('#warn').replaceChildren(...w.map(t=>el('div',{className:'file',textContent:t})));
+  $('#proof').replaceChildren(...Array.from({length:r.count},(_,n)=>{const i=el('img',{src:`/api/page/${r.id}/${n}.png`,loading:'lazy',alt:`Final page ${n+1}`});i.style.minHeight='300px';i.onload=()=>i.style.minHeight='';return el('figure',{},i,el('figcaption',{textContent:`Page ${n+1} of ${r.count}`}))}));
+  ticks.forEach(t=>t.checked=false);gate();$('#fname').value=editName?nextName(editName):S.tds.length?'TDS - '+S.tds[0].source.replace(', ',' - '):'TDS';say('');$('#review').showModal();$('#proof').scrollTop=0}
+ catch(x){say(x.message)}busy(false)};
+$('#back').onclick=()=>$('#review').close();
+let savedId=null;
+$('#download').onclick=async()=>{$('#download').disabled=true;
+ try{const products=S.tds.filter(d=>d.removed.size<d.pages.length).map(d=>d.source);await post('/api/made/'+builtId,{name:$('#fname').value,products,state:snapshot()});savedId=builtId;$('#saved').hidden=false;
+  el('a',{href:`/api/made/${builtId}.pdf?download`}).click()}catch(x){alert(x.message)}gate()};
+window.onbeforeunload=e=>{if(!($('#review').open&&savedId==builtId)&&ORDER.some(k=>S[k].length))e.preventDefault()};
+drawTools();render();loadLib();
+
+// editing a finished TDS: its parts are loaded back, and saving makes a new entry
+let editName='';
+const snapshot=()=>({seps:{...seps},...Object.fromEntries(ORDER.map(k=>[k,S[k].map(d=>({...d,removed:[...d.removed]}))]))});
+const nextName=n=>/ R\d+$/.test(n)?n.replace(/\d+$/,x=>+x+1):n+' R1';
+async function openEdit(id){say('Opening the TDS…',true);
+ try{const r=await api(`/api/made/${encodeURIComponent(id)}/state`);editName=r.name;Object.assign(seps,r.state.seps);
+  for(const k of ORDER)S[k]=(r.state[k]||[]).map(d=>({...d,removed:new Set(d.removed)}));
+  document.title='Edit '+r.name+' - HTL TDS Builder';$('#editing').textContent=`Editing a copy of “${r.name}”. The original stays as it is, and saving adds a new TDS to the list.`;$('#editing').hidden=false;render();say('')}
+ catch(x){say(x.message,true)}}
+const editId=new URLSearchParams(location.search).get('edit');if(editId)openEdit(editId);
+</script><script src="/nav.js"></script></body></html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TDS library - HTL TDS Builder</title>
+<style>
+:root{--red:#FF2B2B;--ink:#111;--mute:#5c5c5c;--line:#d9d9d9;--grey:#f1f1f1}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--grey)}
+header{background:#fff;border-bottom:3px solid var(--red);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3}
+h1{font-size:21px;font-weight:300;margin:0;flex:1}h1 b{font-weight:700}a{color:var(--ink)}
+.new{background:var(--red);color:#111;font-weight:700;padding:9px 16px;text-decoration:none}.new:hover{background:#ff5050}
+:focus-visible{outline:3px solid #111;outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:28px 24px 80px}
+h2{font-size:18px;margin:0 0 4px}p{margin:0;color:var(--mute)}
+form{background:#fff;border:1px solid var(--line);padding:16px;margin:20px 0;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+form h3{grid-column:1/-1;margin:0;font-size:15px}
+label{font-size:14px;font-weight:600}
+input[type=text],input[type=search]{font:inherit;padding:8px 10px;border:1px solid #888;border-radius:0;width:100%;display:block}label input[type=text]{margin-top:4px}
+button{font:inherit;background:#fff;border:1px solid var(--ink);border-radius:0;padding:8px 12px;cursor:pointer;color:var(--ink)}button:hover{background:var(--grey)}button:disabled{opacity:.5}
+.tools{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.tools input[type=search]{width:min(340px,100%)}.tools label{font-weight:400;display:flex;gap:8px;align-items:center}
+details{background:#fff;border:1px solid var(--line);margin-bottom:-1px}
+summary{padding:12px 16px;cursor:pointer;font-weight:600}summary span{font-weight:400;color:var(--mute);margin-left:10px;font-size:14px}
+.row{display:grid;grid-template-columns:200px 1fr auto;gap:16px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.row div{overflow-wrap:anywhere}.none{color:var(--mute)}.row button{padding:5px 10px;font-size:14px}
+#msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;max-width:90vw;z-index:9;border-left:4px solid var(--red)}
+[hidden]{display:none!important}
+@media(max-width:700px){form,.row{grid-template-columns:1fr;gap:6px}}
+header a:not(.new){color:var(--ink);background:#fff;border:1px solid var(--ink);padding:8px 14px;text-decoration:none;white-space:nowrap}header a:not(.new):hover{background:var(--grey)}
+@media(max-width:700px){header{flex-wrap:wrap;gap:10px}}
+</style></head><body>
+<header><h1><b>HTL</b> TDS Builder</h1><a href="/">All TDS</a><a class="new" href="/new">New TDS</a></header>
+<main><h2>TDS library</h2><p id="sum">Loading…</p>
+<form id="add"><h3>Add a product or make</h3><label>Product type<input type="text" id="np" list="types" autocomplete="off" required maxlength="50"></label><datalist id="types"></datalist><label>Make<input type="text" id="nm" list="makes" autocomplete="off" required maxlength="50"></label><datalist id="makes"></datalist><button>Add</button></form>
+<div class="tools"><input type="search" id="q" placeholder="Search product or make" aria-label="Search product or make"><label><input type="checkbox" id="miss">Only show makes with no TDS</label></div>
+<div id="list"></div></main>
+<input type="file" id="file" accept=".pdf" multiple hidden><div id="msg" role="status" hidden></div>
+<script>
+const $=s=>document.querySelector(s),open=new Set();let lib={},target,timer;
+function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+function say(t,stay){clearTimeout(timer);$('#msg').textContent=t;$('#msg').hidden=!t;if(t&&!stay)timer=setTimeout(()=>$('#msg').hidden=true,8000)}
+async function api(u,o){let r;try{r=await fetch(u,o)}catch{throw Error('The tool is not responding. Check that it is still running.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Something went wrong. Please try again.');return j}
+function show(){const words=$('#q').value.toLowerCase().split(/\s+/).filter(Boolean),only=$('#miss').checked,out=[];let total=0,have=0;
+ for(const[p,ms]of Object.entries(lib)){const all=Object.entries(ms),got=all.filter(m=>m[1].length).length;total+=all.length;have+=got;
+  const rows=all.filter(([m,f])=>(!only||!f.length)&&words.every(w=>(p+' '+m).toLowerCase().includes(w)));if(!rows.length)continue;
+  const d=el('details',{open:open.has(p)||words.length>0},el('summary',{},p,el('span',{textContent:`${got} of ${all.length} makes have a TDS`})),...rows.map(([m,f])=>
+   el('div',{className:'row'},el('div',{textContent:m}),el('div',{className:f.length?'':'none',textContent:f.length?f.join(', '):'No TDS yet'}),el('button',{textContent:f.length?'Upload another':'Upload TDS',ariaLabel:`Upload TDS for ${p}, ${m}`,onclick(){target=[p,m];$('#file').value='';$('#file').click()}}))));
+  d.querySelector('summary').onclick=()=>d.open?open.delete(p):open.add(p);out.push(d)}
+ $('#list').replaceChildren(...(out.length?out:[el('p',{textContent:'Nothing matches. You can add it above.'})]));
+ $('#sum').textContent=`${Object.keys(lib).length} product types. ${have} of ${total} makes have a TDS.`;
+ $('#types').replaceChildren(...Object.keys(lib).map(v=>new Option(v,v)));$('#makes').replaceChildren(...[...new Set(Object.values(lib).flatMap(Object.keys))].sort().map(v=>new Option(v,v)))}
+async function load(){try{lib=await api('/api/library');show()}catch(x){$('#sum').textContent=x.message}}
+$('#q').oninput=$('#miss').onchange=show;
+$('#add').onsubmit=async e=>{e.preventDefault();try{const r=await api('/api/library/make',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:$('#np').value,make:$('#nm').value})});open.add(r.product);$('#nm').value='';$('#q').value='';await load();say(`${r.make} added under ${r.product}.`);[...document.querySelectorAll('summary')].find(s=>s.firstChild.data==r.product)?.scrollIntoView({block:'center'})}catch(x){say(x.message)}};
+$('#file').onchange=async e=>{const[p,m]=target,bad=[];let ok=0;for(const f of e.target.files){say(`Saving ${f.name}…`,true);const fd=new FormData();fd.append('product',p);fd.append('make',m);fd.append('file',f);try{await api('/api/library/upload',{method:'POST',body:fd});ok++}catch(x){bad.push(x.message)}}
+ open.add(p);await load();say([ok?`${ok} TDS saved for ${m}.`:'',...bad].join(' ').trim())};
+load();
+</script><script src="/nav.js"></script></body></html>

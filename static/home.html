@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All TDS - HTL TDS Builder</title>
+<style>
+:root{--red:#FF2B2B;--ink:#111;--mute:#5c5c5c;--line:#d9d9d9;--grey:#f1f1f1}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--grey)}
+header{background:#fff;border-bottom:3px solid var(--red);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0}
+h1{font-size:21px;font-weight:300;margin:0;flex:1}h1 b{font-weight:700}
+.new{background:var(--red);color:#111;font-weight:700;padding:9px 16px;text-decoration:none}.new:hover{background:#ff5050}
+:focus-visible{outline:3px solid #111;outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:28px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h2{font-size:18px;margin:0}
+input{font:inherit;padding:8px 10px;border:1px solid #888;border-radius:0;width:min(320px,100%)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{font-size:13px;color:var(--mute);font-weight:600}td:first-child{font-weight:600}
+.num{text-align:right}.nowrap{white-space:nowrap}td a{color:var(--ink);margin-right:14px}
+.empty{background:#fff;border:1px dashed #999;padding:36px 24px;text-align:center;color:var(--mute)}.empty .new{display:inline-block;margin-top:14px}
+[hidden]{display:none!important}
+@media(max-width:700px){thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}td{display:block;border:0;padding:3px 14px}.num{text-align:left}.num::after{content:" pages"}}
+header a:not(.new){color:var(--ink);background:#fff;border:1px solid var(--ink);padding:8px 14px;text-decoration:none;white-space:nowrap}header a:not(.new):hover{background:var(--grey)}
+@media(max-width:700px){header{flex-wrap:wrap;gap:10px}}
+</style></head><body>
+<header><h1><b>HTL</b> TDS Builder</h1><a href="/library">TDS library</a><a class="new" href="/new">New TDS</a></header>
+<main><div class="top"><h2>All TDS</h2><input type="search" id="q" placeholder="Search name, product or make" aria-label="Search TDS" hidden></div>
+<table hidden><thead><tr><th>Name</th><th>Product and make</th><th class="num">Pages</th><th>Made on</th><th>Actions</th></tr></thead><tbody></tbody></table>
+<div class="empty" role="status">Loading…</div></main>
+<script>
+const $=s=>document.querySelector(s);let all=[];
+function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+function show(){const words=$('#q').value.toLowerCase().split(/\s+/),rows=all.filter(r=>{const t=(r.name+' '+r.products.join(' ')).toLowerCase();return words.every(w=>t.includes(w))});
+ $('tbody').replaceChildren(...rows.map(r=>el('tr',{},el('td',{textContent:r.name}),el('td',{},...(r.products.length?r.products:['No TDS section']).map(p=>el('div',{textContent:p}))),el('td',{className:'num',textContent:r.pages}),
+  el('td',{className:'nowrap',textContent:new Date(r.made*1000).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}),
+  el('td',{className:'nowrap'},el('a',{href:`/api/made/${r.id}.pdf`,target:'_blank',textContent:'Open'}),el('a',{href:`/api/made/${r.id}.pdf?download`,textContent:'Download'}),...(r.editable?[el('a',{href:`/new?edit=${r.id}`,textContent:'Edit'})]:[])))));
+ $('table').hidden=!rows.length;$('#q').hidden=!all.length;const e=$('.empty');e.hidden=!!rows.length;
+ if(!rows.length)e.replaceChildren(all.length?'Nothing matches that search.':'No TDS made yet. Each one you check and save will be listed here.',...(all.length?[]:[el('br'),el('a',{className:'new',href:'/new',textContent:'Make the first TDS'})]))}
+async function load(){try{const r=await fetch('/api/made');if(!r.ok)throw 0;all=await r.json();show()}catch{$('table').hidden=true;$('.empty').hidden=false;$('.empty').textContent='The list could not be loaded. Refresh the page and sign in again if asked.'}}
+$('#q').oninput=show;window.onpageshow=load;
+</script><script src="/nav.js"></script></body></html>

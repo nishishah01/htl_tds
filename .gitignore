@@ -1,0 +1,24 @@
+# Data: never commit
+tds_library/
+made_tds/
+work/
+accounts/
+makes.json
+*.pdf
+*.zip
+*.xls
+*.xlsx
+*.doc
+*.docx
+secret.key
+
+# Python and editor files
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.github/
+.vscode/
+*.tmp
+*.log

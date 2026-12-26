@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HTL TDS Builder</title>
+<style>
+:root{--red:#FF2B2B;--ink:#111;--mute:#5c5c5c}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:#f1f1f1}
+main{background:#fff;border-top:4px solid var(--red);width:min(420px,100%);padding:32px}
+.brand{font-size:21px;font-weight:300;margin:0 0 24px}.brand b{font-weight:700}
+h1{font-size:19px;margin:0 0 4px}p{margin:0 0 20px;color:var(--mute)}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:14px}
+input{font:inherit;display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #888;border-radius:0}
+button{font:inherit;font-weight:700;width:100%;padding:11px;background:var(--red);border:0;border-radius:0;cursor:pointer;color:#111;margin-top:6px}button:hover{background:#ff5050}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #111;outline-offset:2px}
+#err{border-left:4px solid var(--red);background:#fff0f0;padding:10px 12px;color:var(--ink);margin-bottom:16px}.foot{margin:18px 0 0;font-size:14px}[hidden]{display:none!important}
+</style></head><body><main><div class="brand"><b>HTL</b> TDS Builder</div><h1 id="t"></h1><p id="d"></p><div id="err" role="alert" hidden></div><form id="f"></form><p class="foot" id="foot"></p></main>
+<script>
+const $=s=>document.querySelector(s),F={name:['Full name','text','name'],email:['Work email','email','username'],password:['Password','password','current-password'],current:['Current password','password','current-password'],new:['New password (at least 10 characters)','password','new-password'],again:['Type the password again','password','new-password']};
+const P={'/signup':{t:'Set up the admin account',d:'There is only one admin. You will add everyone else after this.',f:['name','email','new','again'],b:'Create admin account',u:'signup',x:'Not the admin? Close this page and ask the admin to set the tool up first.'},
+'/login':{t:'Sign in',d:'Use the email the admin added for you.',f:['email','password'],b:'Sign in',u:'login',x:'No account, or forgot your password? Ask the admin.'},
+'/password':{t:'Choose your own password',d:'Replace the password you signed in with.',f:['current','new','again'],b:'Save password',u:'password',x:''}}[location.pathname];
+document.title=P.t+' - HTL TDS Builder';$('#t').textContent=P.t;$('#d').textContent=P.d;$('#foot').textContent=P.x;
+for(const k of P.f){const[l,t,a]=F[k],i=Object.assign(document.createElement('input'),{type:t,name:k,autocomplete:a,required:true}),e=document.createElement('label');e.append(l,i);$('#f').append(e)}
+const b=Object.assign(document.createElement('button'),{textContent:P.b});$('#f').append(b);$('#f input').focus();
+const fail=t=>{$('#err').textContent=t;$('#err').hidden=!t};
+$('#f').onsubmit=async e=>{e.preventDefault();fail('');const v=Object.fromEntries(new FormData(e.target));
+ if('again'in v){if(v.new!==v.again)return fail('The two passwords do not match.');v.password=v.new;delete v.new;delete v.again}
+ b.disabled=true;try{const r=await fetch('/api/auth/'+P.u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}),j=await r.json();
+  if(!r.ok)fail(j.error||'Something went wrong. Please try again.');else return location.href=j.temporary?'/password':'/'}catch{fail('The tool is not responding. Check that it is still running.')}b.disabled=false};
+</script></body></html>
