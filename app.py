@@ -32,6 +32,8 @@ import auth
 
 ROOT = Path(__file__).resolve().parent
 LIBRARY = Path(os.environ.get("TDS_LIBRARY", ROOT / "tds_library")).resolve()
+TEMPLATES = Path(os.environ.get("TDS_TEMPLATES", ROOT / "template_library")).resolve()
+TEMPLATE_TYPES = ("Consultant", "Customer", "HTL format")
 WORK = Path(os.environ.get("TDS_WORK", ROOT / "work")).resolve()
 MADE = Path(os.environ.get("TDS_MADE", ROOT / "made_tds")).resolve()
 WORK.mkdir(parents=True, exist_ok=True)
@@ -145,7 +147,7 @@ def form_boxes(page, index):
             multi = y1 - y0 > 30
             y = top - y1 + (2 if multi else (y1 - y0 - size * 1.2) / 2)
             boxes.append(dict(type="text", page=index, x=x0 - left + 2, y=y, size=round(size, 1),
-                              text=str(value), hint=str(a.get("/TU") or a.get("/T") or parent.get("/T") or "")))
+                              text=str(value), hint=str(a.get("/TU") or parent.get("/TU") or a.get("/T") or parent.get("/T") or "")))
         else:
             keep.append(ref)
     if boxes:
@@ -153,15 +155,20 @@ def form_boxes(page, index):
     return boxes
 
 
-def store(data, name, template=False):
-    """Save a normalised working copy and describe it to the browser."""
+def as_pdf(data, name):
     ext = Path(name).suffix.lower()
     if ext in IMAGES:
-        data = image_to_pdf(data)
-    elif ext in OFFICE:
-        data = office_to_pdf(data, ext)
-    elif ext != ".pdf":
+        return image_to_pdf(data)
+    if ext in OFFICE:
+        return office_to_pdf(data, ext)
+    if ext != ".pdf":
         raise UserError("Use a PDF, Word, Excel, JPG or PNG file.")
+    return data
+
+
+def store(data, name, template=False):
+    """Save a normalised working copy and describe it to the browser."""
+    data = as_pdf(data, name)
     try:
         reader = PdfReader(io.BytesIO(data))
         if reader.is_encrypted and not reader.decrypt(""):
@@ -319,6 +326,81 @@ def api_pick():
     if name not in library().get(product, {}).get(make, []):
         raise UserError("That TDS is no longer in the library. Refresh the page.")
     return jsonify(store((LIBRARY / product / make / name).read_bytes(), Path(name).name))
+
+
+# ---------- templates: template_library/<Consultant, Customer or HTL format>/<name>.pdf ----------
+
+def templates():
+    out = {kind: [] for kind in TEMPLATE_TYPES}
+    for folder in folders(TEMPLATES):
+        out[match(folder.name, out) or folder.name] = sorted(
+            (f.stem for f in folder.iterdir() if f.is_file() and f.suffix.lower() == ".pdf"), key=str.lower)
+    return out
+
+
+def template_path(kind, name):
+    if name not in templates().get(kind, []):
+        raise UserError("That template is no longer in the library. Refresh the page.")
+    return TEMPLATES / kind / f"{name}.pdf"
+
+
+@app.get("/templates")
+def templates_page():
+    return send_from_directory(ROOT / "static", "templates.html")
+
+
+@app.get("/api/templates")
+def api_templates():
+    return jsonify(templates())
+
+
+@app.get("/api/templates/file")
+def api_template_file():
+    path = template_path(request.args.get("type"), request.args.get("name"))
+    return send_file(path, mimetype="application/pdf", download_name=path.name)
+
+
+@app.post("/api/templates/pick")
+def api_template_pick():
+    b = request.get_json(force=True)
+    path = template_path(b.get("type"), b.get("name"))
+    return jsonify(store(path.read_bytes(), path.name, template=True))
+
+
+@app.post("/api/templates/upload")
+def api_template_upload():
+    """Add a template to the library. An existing one is never replaced."""
+    kind = request.form.get("type")
+    if kind not in templates():
+        raise UserError("Choose who the template is from first.")
+    f = request.files.get("file")
+    if not f or not f.filename:
+        raise UserError("Choose a file first.")
+    name = clean_name(request.form.get("name"), 60)
+    data = as_pdf(f.read(), f.filename)
+    try:
+        reader = PdfReader(io.BytesIO(data))
+        if (reader.is_encrypted and not reader.decrypt("")) or not len(reader.pages):
+            raise ValueError
+        writer = PdfWriter()
+        writer.append(reader, pages=(0, 1) if request.form.get("first") == "1" else None, import_outline=False)
+        buf = io.BytesIO()
+        writer.write(buf)
+    except Exception:
+        raise UserError(f"{f.filename} could not be read. It may be damaged or need a password.")
+    with library_lock:
+        if match(name, templates()[kind]):
+            raise UserError(f"There is already a {kind} template called {name}. Use another name.")
+        target = TEMPLATES / kind / f"{name}.pdf"
+        tmp = target.with_name("uploading.tmp")
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            tmp.write_bytes(buf.getvalue())
+            os.replace(tmp, target)
+        except OSError:
+            tmp.unlink(missing_ok=True)
+            raise UserError("The template could not be saved. The disk may be full.")
+    return jsonify(type=kind, name=name)
 
 
 # ---------- uploads and previews ----------
@@ -547,20 +629,22 @@ def fonts(name):
 
 
 def unpack_updates():
-    """Adds the PDFs in 'TDS library update *.zip' to the library. Existing files are never replaced."""
-    for pack in sorted(ROOT.glob("TDS library update *.zip")):
+    """Adds the PDFs in update zips to the two libraries. Existing files are never replaced."""
+    places = {"tds_library": (LIBRARY, 4), "template_library": (TEMPLATES, 3)}
+    for pack in sorted([*ROOT.glob("TDS library update *.zip"), *ROOT.glob("Template library update*.zip")]):
         added = 0
         try:
             with zipfile.ZipFile(pack) as z:
                 for item in z.infolist():
                     parts = item.filename.split("/")
-                    if len(parts) != 4 or parts[0] != "tds_library" or not parts[3].lower().endswith(".pdf"):
+                    folder, depth = places.get(parts[0], (None, 0))
+                    if len(parts) != depth or not parts[-1].lower().endswith(".pdf"):
                         continue
-                    target = LIBRARY.joinpath(*parts[1:])
-                    if target.exists() or not target.resolve().is_relative_to(LIBRARY):
+                    target = folder.joinpath(*parts[1:])
+                    if target.exists() or not target.resolve().is_relative_to(folder):
                         continue
                     if not added:
-                        print(f"Adding TDS files from {pack.name}. Please wait.", flush=True)
+                        print(f"Adding files from {pack.name}. Please wait.", flush=True)
                     target.parent.mkdir(parents=True, exist_ok=True)
                     part = target.with_name("unpacking.tmp")
                     try:

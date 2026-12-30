@@ -26,6 +26,11 @@ A make being listed does not mean it is approved for a project. Always check tha
 
 Keep library files clean: no highlights or remarks from an earlier project, since they would appear in every new PDF. Add those in the tool instead.
 
+## Templates
+Open **Template library** to see or add first-page templates. They are kept in `template_library/Consultant`, `Customer` and `HTL format`, and appear in the Template dropdowns. On the New TDS page, **Upload new template** also saves it there. Existing templates are never replaced.
+
+Upload a blank form. A PDF with fillable text fields gets ready boxes to type in; on any other file, click the page and type.
+
 ## Finished TDS
 The first page lists every TDS that was checked and saved. They are kept in `made_tds` and are not cleared automatically. Back up that folder with the rest.
 

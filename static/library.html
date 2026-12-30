@@ -27,7 +27,7 @@ summary{padding:12px 16px;cursor:pointer;font-weight:600}summary span{font-weigh
 header a:not(.new){color:var(--ink);background:#fff;border:1px solid var(--ink);padding:8px 14px;text-decoration:none;white-space:nowrap}header a:not(.new):hover{background:var(--grey)}
 @media(max-width:700px){header{flex-wrap:wrap;gap:10px}}
 </style></head><body>
-<header><h1><b>HTL</b> TDS Builder</h1><a href="/">All TDS</a><a class="new" href="/new">New TDS</a></header>
+<header><h1><b>HTL</b> TDS Builder</h1><a href="/">All TDS</a><a href="/templates">Template library</a><a class="new" href="/new">New TDS</a></header>
 <main><h2>TDS library</h2><p id="sum">Loading…</p>
 <form id="add"><h3>Add a product or make</h3><label>Product type<input type="text" id="np" list="types" autocomplete="off" required maxlength="50"></label><datalist id="types"></datalist><label>Make<input type="text" id="nm" list="makes" autocomplete="off" required maxlength="50"></label><datalist id="makes"></datalist><button>Add</button></form>
 <div class="tools"><input type="search" id="q" placeholder="Search product or make" aria-label="Search product or make"><label><input type="checkbox" id="miss">Only show makes with no TDS</label></div>

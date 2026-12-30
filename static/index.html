@@ -48,7 +48,8 @@ label{display:block;font-size:14px;font-weight:600}label select,label input{disp
 .box:hover,.box:focus-within{z-index:3}
 .tools button{background:#111;color:#fff;border:0;padding:3px 9px;font-size:13px}.tools .move{cursor:move;touch-action:none}
 .low .tools{bottom:auto;top:100%;margin:1px 0 0}
-dialog{border:0;padding:0;width:min(1100px,94vw);height:92vh;max-height:none}dialog::backdrop{background:rgba(0,0,0,.6)}
+#tplform{display:grid;gap:14px;padding:24px}#tplform button{padding:10px}#tplfirst{width:18px;height:18px;margin:0}
+dialog:not(#tpl){height:92vh;width:min(1100px,94vw)}dialog#tpl{width:min(440px,92vw);height:fit-content}dialog{border:0;padding:0;max-height:none}dialog::backdrop{background:rgba(0,0,0,.6)}
 .review{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:100%}
 #proof{overflow:auto;background:var(--grey);padding:20px}#proof figure{margin:0 0 16px}#proof img{width:100%;display:block;border:1px solid var(--line);background:#fff}#proof figcaption{font-size:13px;color:var(--mute);padding:4px 0}
 .checks{padding:24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
@@ -63,15 +64,16 @@ dialog{border:0;padding:0;width:min(1100px,94vw);height:92vh;max-height:none}dia
 header a:not(.new){color:var(--ink);background:#fff;border:1px solid var(--ink);padding:8px 14px;text-decoration:none;white-space:nowrap}header a:not(.new):hover{background:var(--grey)}
 @media(max-width:700px){header{flex-wrap:wrap;gap:10px}}
 </style></head><body>
-<header><h1><b>HTL</b> TDS Builder</h1><a href="/">All TDS</a><a href="/library">TDS library</a><span id="count"></span><button id="preview" disabled>Preview PDF</button><button class="main" id="finish" disabled>Check and finish</button></header>
+<header><h1><b>HTL</b> TDS Builder</h1><a href="/">All TDS</a><a href="/library">TDS library</a><a href="/templates">Template library</a><span id="count"></span><button id="preview" disabled>Preview PDF</button><button class="main" id="finish" disabled>Check and finish</button></header>
 <main><aside>
-<section><h2>1. Template</h2><div class="stack"><button data-up="template" data-src="Consultant">Upload template by consultant</button><button data-up="template" data-src="Customer">Upload template by customer</button></div><div class="file" id="f-template" hidden></div></section>
+<section><h2>1. Template</h2><div class="stack"><label>Template from<select id="ttype"></select></label><label>Template<select id="tname" disabled></select></label><button id="usetpl" disabled>Use this template</button><button id="uptpl">Upload new template</button></div><p style="margin-top:8px">A new template is saved in the <a href="/templates" target="_blank">Template library</a>, so you upload it only once.</p><div class="file" id="f-template" hidden></div></section>
 <section><h2>2. BOQ</h2><div class="stack"><button data-up="boq">Upload BOQ</button></div><div class="file" id="f-boq" hidden></div></section>
 <section><h2>3. Make list</h2><div class="stack"><button data-up="make">Upload make list</button></div><div class="file" id="f-make" hidden></div></section>
 <section><h2>4. TDS</h2><div class="stack"><label>Product type<select id="product"></select></label><label>Make<select id="maker" disabled></select></label><label id="filewrap" hidden>TDS file<select id="tdsfile"></select></label><p id="none" hidden></p><button id="uptds" hidden>Upload its TDS</button><button id="addtds" disabled>Add this TDS</button></div><p style="margin-top:8px">You can add more than one, such as pipe and its insulation. Product or make not listed? <a href="/library" target="_blank">Add it in the TDS library</a>.</p><div id="f-tds" class="stack"></div></section>
 <section><h2>Separator pages</h2><p>Optional. Each one goes just before its section.</p><div class="stack"><label>Add page<select id="addsep"></select></label></div></section>
 </aside><div id="stage"><div id="tools" role="toolbar" aria-label="Mark up pages"></div><p id="editing" hidden></p><div id="pages"></div><div id="endbar" hidden><button id="preview2">Preview PDF</button><button class="main" id="finish2">Check and finish</button></div></div></main>
-<input type="file" id="tdspicker" hidden accept=".pdf"><input type="file" id="picker" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+<input type="file" id="tplpicker" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"><input type="file" id="tdspicker" hidden accept=".pdf"><input type="file" id="picker" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+<dialog id="tpl" aria-labelledby="tplt"><form id="tplform" ><h2 id="tplt" style="margin:0">Save new template</h2><p id="tplfile" style="margin:0;overflow-wrap:anywhere"></p><label>Template from<select id="tpltype" required></select></label><label>Name<input type="text" id="tplname" maxlength="60" required autocomplete="off" placeholder="Client or project name"></label><label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="tplfirst" checked>Save only the first page</label><p id="tplerr" role="alert" style="margin:0;color:#b00000" hidden></p><button class="main" id="tplsave">Save and use</button><button type="button" id="tplcancel">Cancel</button></form></dialog>
 <dialog id="pv" aria-labelledby="pvt"><div class="pvbar"><h2 id="pvt">Preview</h2><span id="pvn" role="status"></span><button id="zout" aria-label="Zoom out">−</button><span id="zval">100%</span><button id="zin" aria-label="Zoom in">+</button><button id="pvclose">Go back and edit</button><button class="main" id="pvfinish">Check and finish</button></div><div id="pvpages" tabindex="0"></div></dialog>
 <dialog id="review" aria-labelledby="rt"><div class="review"><div id="proof"></div><div class="checks">
 <h2 id="rt">Check this PDF before you use it</h2><p>These are the exact pages in the final file. Scroll through all of them.</p>
@@ -123,12 +125,28 @@ $('#product').onchange=makes;$('#maker').onchange=files;
 $('#uptds').onclick=()=>{$('#tdspicker').value='';$('#tdspicker').click()};
 $('#tdspicker').onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append('product',$('#product').value);fd.append('make',$('#maker').value);fd.append('file',f);say('Saving to the library…',true);
  try{await api('/api/library/upload',{method:'POST',body:fd});await loadLib();say('Saved to the library. Now click “Add this TDS”.')}catch(x){say(x.message)}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLib()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadLib();loadTpl()}});
 $('#tdsfile').onchange=ready;
 $('#addtds').onclick=async()=>{const product=$('#product').value,make=$('#maker').value,file=$('#tdsfile').value,source=product+', '+make;
  if(S.tds.some(d=>d.source==source&&d.file==file))return say('That TDS is already added.');
  $('#addtds').disabled=true;say('Getting the TDS…',true);
  try{addDoc('tds',{...await post('/api/library/pick',{product,make,file}),file},source);say('TDS added.')}catch(x){say(x.message)}ready()};
+
+// templates
+let tpls={},tplFile;
+async function loadTpl(){try{tpls=await api('/api/templates')}catch(x){return say(x.message)}
+ const t=$('#ttype').value,n=$('#tname').value;options($('#ttype'),'Select who it is from',Object.keys(tpls));if(tpls[t]){$('#ttype').value=t;names();if(tpls[t].includes(n))$('#tname').value=n}else names();$('#usetpl').disabled=!$('#tname').value}
+function names(){const t=$('#ttype').value,l=tpls[t]||[];options($('#tname'),!t?'':l.length?'Select template':'No templates yet. Upload one.',l);$('#tname').disabled=!l.length;$('#usetpl').disabled=true}
+$('#ttype').onchange=names;$('#tname').onchange=()=>$('#usetpl').disabled=!$('#tname').value;
+const swapTpl=()=>!S.template.some(typed)||confirm('Replace this template? What you filled in on the current one will be lost.');
+async function useTpl(type,name){say('Opening the template…',true);addDoc('template',await post('/api/templates/pick',{type,name}),type);say(S.template[0].boxes.length?'Template added. Fill in the boxes on the page.':'Template added. Click on the page and type to fill it in.')}
+$('#usetpl').onclick=async()=>{if(!swapTpl())return;try{await useTpl($('#ttype').value,$('#tname').value)}catch(x){say(x.message)}};
+$('#uptpl').onclick=()=>{$('#tplpicker').value='';$('#tplpicker').click()};
+$('#tplpicker').onchange=e=>{tplFile=e.target.files[0];if(!tplFile)return;options($('#tpltype'),'Select who it is from',Object.keys(tpls));$('#tpltype').value=$('#ttype').value;$('#tplfile').textContent='File: '+tplFile.name;$('#tplname').value=tplFile.name.replace(/\.[^.]+$/,'').slice(0,60);$('#tplerr').hidden=true;$('#tpl').showModal();$('#tplname').select()};
+$('#tplcancel').onclick=()=>$('#tpl').close();
+$('#tplform').onsubmit=async e=>{e.preventDefault();$('#tplsave').disabled=true;$('#tplerr').hidden=true;const fd=new FormData();fd.append('type',$('#tpltype').value);fd.append('name',$('#tplname').value);fd.append('first',$('#tplfirst').checked?1:0);fd.append('file',tplFile);
+ try{const r=await api('/api/templates/upload',{method:'POST',body:fd});$('#tpl').close();$('#ttype').value=r.type;await loadTpl();$('#tname').value=r.name;$('#usetpl').disabled=false;if(swapTpl())await useTpl(r.type,r.name)}
+ catch(x){if($('#tpl').open){$('#tplerr').textContent=x.message;$('#tplerr').hidden=false}else say(x.message)}$('#tplsave').disabled=false};
 
 // separators
 $('#addsep').onchange=e=>{const v=e.target.value;if(v=='all')Object.assign(seps,SEP);else if(v)seps[v]=SEP[v];render()};
@@ -224,7 +242,7 @@ $('#download').onclick=async()=>{$('#download').disabled=true;
  try{const products=S.tds.filter(d=>d.removed.size<d.pages.length).map(d=>d.source);await post('/api/made/'+builtId,{name:$('#fname').value,products,state:snapshot()});savedId=builtId;$('#saved').hidden=false;
   el('a',{href:`/api/made/${builtId}.pdf?download`}).click()}catch(x){alert(x.message)}gate()};
 window.onbeforeunload=e=>{if(!($('#review').open&&savedId==builtId)&&ORDER.some(k=>S[k].length))e.preventDefault()};
-drawTools();render();loadLib();
+drawTools();render();loadLib();loadTpl();
 
 // editing a finished TDS: its parts are loaded back, and saving makes a new entry
 let editName='';

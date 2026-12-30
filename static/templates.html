@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Template library - HTL TDS Builder</title>
+<style>
+:root{--red:#FF2B2B;--ink:#111;--mute:#5c5c5c;--line:#d9d9d9;--grey:#f1f1f1}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--grey)}
+header{background:#fff;border-bottom:3px solid var(--red);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3}
+h1{font-size:21px;font-weight:300;margin:0;flex:1}h1 b{font-weight:700}a{color:var(--ink)}
+.new{background:var(--red);color:#111;font-weight:700;padding:9px 16px;text-decoration:none}.new:hover{background:#ff5050}
+:focus-visible{outline:3px solid #111;outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:28px 24px 80px}
+h2{font-size:18px;margin:0 0 4px}p{margin:0;color:var(--mute)}
+form{background:#fff;border:1px solid var(--line);padding:16px;margin:20px 0;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+form h3{grid-column:1/-1;margin:0;font-size:15px}
+label{font-size:14px;font-weight:600}
+input[type=text],input[type=search]{font:inherit;padding:8px 10px;border:1px solid #888;border-radius:0;width:100%;display:block}label input[type=text]{margin-top:4px}
+button{font:inherit;background:#fff;border:1px solid var(--ink);border-radius:0;padding:8px 12px;cursor:pointer;color:var(--ink)}button:hover{background:var(--grey)}button:disabled{opacity:.5}
+.tools{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.tools input[type=search]{width:min(340px,100%)}.tools label{font-weight:400;display:flex;gap:8px;align-items:center}
+details{background:#fff;border:1px solid var(--line);margin-bottom:-1px}
+summary{padding:12px 16px;cursor:pointer;font-weight:600}summary span{font-weight:400;color:var(--mute);margin-left:10px;font-size:14px}
+.row{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.row div{overflow-wrap:anywhere}.none{color:var(--mute)}.row button{padding:5px 10px;font-size:14px}
+#msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;max-width:90vw;z-index:9;border-left:4px solid var(--red)}
+[hidden]{display:none!important}
+@media(max-width:700px){form,.row{grid-template-columns:1fr;gap:6px}}
+header a:not(.new){color:var(--ink);background:#fff;border:1px solid var(--ink);padding:8px 14px;text-decoration:none;white-space:nowrap}header a:not(.new):hover{background:var(--grey)}
+@media(max-width:700px){header{flex-wrap:wrap;gap:10px}}
+select,input[type=file]{font:inherit;padding:8px 10px;border:1px solid #888;border-radius:0;width:100%;display:block;margin-top:4px;background:#fff}form{grid-template-columns:1fr 1fr 1fr}form .tick{font-weight:400;display:flex;gap:8px;align-items:center}form p{grid-column:1/-1;font-size:14px}@media(max-width:700px){form{grid-template-columns:1fr}}</style></head><body>
+<header><h1><b>HTL</b> TDS Builder</h1><a href="/">All TDS</a><a href="/library">TDS library</a><a class="new" href="/new">New TDS</a></header>
+<main><h2>Template library</h2><p id="sum">Loading…</p>
+<form id="add"><h3>Add a template</h3><label>Template from<select id="type" required></select></label><label>Name<input type="text" id="name" maxlength="60" required autocomplete="off" placeholder="Client or project name"></label><label>File<input type="file" id="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></label><label class="tick"><input type="checkbox" id="first" checked>Save only the first page</label><span></span><button>Upload template</button><p>Use a blank form. If you upload a filled one, its old details will show in every new TDS.</p></form>
+<div class="tools"><input type="search" id="q" placeholder="Search templates" aria-label="Search templates"></div><div id="list"></div></main>
+<div id="msg" role="status" hidden></div>
+<script>
+const $=s=>document.querySelector(s);let lib={},timer;
+function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+function say(t,stay){clearTimeout(timer);$('#msg').textContent=t;$('#msg').hidden=!t;if(t&&!stay)timer=setTimeout(()=>$('#msg').hidden=true,8000)}
+async function api(u,o){let r;try{r=await fetch(u,o)}catch{throw Error('The tool is not responding. Check that it is still running.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Something went wrong. Please try again.');return j}
+function show(){const w=$('#q').value.toLowerCase().split(/\s+/).filter(Boolean),out=[];
+ for(const[t,ns]of Object.entries(lib)){const rows=ns.filter(n=>w.every(x=>(t+' '+n).toLowerCase().includes(x)));if(w.length&&!rows.length)continue;
+  out.push(el('details',{open:true},el('summary',{},t,el('span',{textContent:ns.length+(ns.length==1?' template':' templates')})),...(rows.length?rows.map(n=>el('div',{className:'row'},el('div',{textContent:n}),el('a',{textContent:'View',target:'_blank',ariaLabel:'View '+n,href:'/api/templates/file?'+new URLSearchParams({type:t,name:n})}))):[el('div',{className:'row none',textContent:'No templates yet'})])))}
+ $('#list').replaceChildren(...(out.length?out:[el('p',{textContent:'Nothing matches. You can add it above.'})]));$('#sum').textContent=Object.values(lib).flat().length+' templates. Pick one when you make a new TDS.'}
+async function load(){try{lib=await api('/api/templates');const v=$('#type').value;$('#type').replaceChildren(new Option('Select who it is from',''),...Object.keys(lib).map(t=>new Option(t,t)));$('#type').value=v;show()}catch(x){$('#sum').textContent=x.message}}
+$('#q').oninput=show;$('#file').onchange=e=>{const f=e.target.files[0];if(f&&!$('#name').value)$('#name').value=f.name.replace(/\.[^.]+$/,'').slice(0,60)};
+$('#add').onsubmit=async e=>{e.preventDefault();const b=e.submitter,fd=new FormData();fd.append('type',$('#type').value);fd.append('name',$('#name').value);fd.append('first',$('#first').checked?1:0);fd.append('file',$('#file').files[0]);say('Saving…',true);if(b)b.disabled=true;
+ try{const r=await api('/api/templates/upload',{method:'POST',body:fd});$('#name').value='';$('#file').value='';$('#q').value='';await load();say(`${r.name} saved under ${r.type}.`)}catch(x){say(x.message)}if(b)b.disabled=false};
+load();
+</script><script src="/nav.js"></script></body></html>
