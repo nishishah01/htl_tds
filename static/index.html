@@ -7,10 +7,10 @@
 :root{--red:#FF2B2B;--ink:#111;--mute:#5c5c5c;--line:#d9d9d9;--grey:#f1f1f1}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--grey)}
-header{background:#fff;border-bottom:3px solid var(--red);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
-h1{font-size:21px;font-weight:300;margin:0;flex:1}h1 b{font-weight:700}
+header{background:#fff;border-bottom:3px solid var(--red);padding:8px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+h1{font-size:21px;font-weight:300;margin:0;flex:1;display:flex;align-items:center;gap:16px;white-space:nowrap}h1 img{height:52px;width:auto;display:block}h1 span{border-left:1px solid #bbb;padding-left:16px}
 main{display:grid;grid-template-columns:340px minmax(0,1fr);align-items:start}
-aside{background:#fff;border-right:1px solid var(--line);padding:4px 24px 32px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+aside{background:#fff;border-right:1px solid var(--line);padding:4px 24px 32px;position:sticky;top:71px;height:calc(100vh - 71px);overflow:auto}
 aside section{padding:18px 0;border-bottom:1px solid var(--line)}aside section:last-child{border:0}
 h2{font-size:16px;margin:0 0 8px;font-weight:700}
 p{margin:0 0 8px;color:var(--mute);font-size:14px}
@@ -30,7 +30,7 @@ label{display:block;font-size:14px;font-weight:600}label select,label input{disp
 .sheet{position:relative;background:#fff;border:1px solid var(--line);container-type:inline-size;overflow:hidden}
 .sheet img{display:block;width:100%;height:100%}
 .sheet.fill{cursor:crosshair}
-#tools{position:sticky;top:62px;z-index:4;background:var(--grey);padding:10px 0;margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}
+#tools{position:sticky;top:71px;z-index:4;background:var(--grey);padding:10px 0;margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}
 #tools button{padding:6px 12px}#tools button[aria-pressed=true]{background:#111;color:#fff}#hint{color:var(--mute)}
 .shape textarea{display:none!important}.shape i{position:absolute;inset:0}
 .shape.highlight{mix-blend-mode:multiply}.shape.highlight i{background:#ffed00}.shape.box2 i{border:.25cqw solid #26336b;pointer-events:none}
@@ -64,7 +64,7 @@ dialog:not(#tpl){height:92vh;width:min(1100px,94vw)}dialog#tpl{width:min(440px,9
 header a:not(.new){color:var(--ink);background:#fff;border:1px solid var(--ink);padding:8px 14px;text-decoration:none;white-space:nowrap}header a:not(.new):hover{background:var(--grey)}
 @media(max-width:700px){header{flex-wrap:wrap;gap:10px}}
 </style></head><body>
-<header><h1><b>HTL</b> TDS Builder</h1><a href="/">All TDS</a><a href="/library">TDS library</a><a href="/templates">Template library</a><span id="count"></span><button id="preview" disabled>Preview PDF</button><button class="main" id="finish" disabled>Check and finish</button></header>
+<header><h1><img src="/logo.png" alt="HTL, Raising the Standards" width="363" height="133"><span>TDS Builder</span></h1><a href="/">All TDS</a><a href="/library">TDS library</a><a href="/templates">Template library</a><span id="count"></span><button id="preview" disabled>Preview PDF</button><button class="main" id="finish" disabled>Check and finish</button></header>
 <main><aside>
 <section><h2>1. Template</h2><div class="stack"><label>Template from<select id="ttype"></select></label><label>Template<select id="tname" disabled></select></label><button id="usetpl" disabled>Use this template</button><button id="uptpl">Upload new template</button></div><p style="margin-top:8px">A new template is saved in the <a href="/templates" target="_blank">Template library</a>, so you upload it only once.</p><div class="file" id="f-template" hidden></div></section>
 <section><h2>2. BOQ</h2><div class="stack"><button data-up="boq">Upload BOQ</button></div><div class="file" id="f-boq" hidden></div></section>

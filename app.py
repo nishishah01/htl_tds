@@ -623,6 +623,11 @@ def builder():
     return send_from_directory(ROOT / "static", "index.html")
 
 
+@app.get("/logo.png")
+def logo():
+    return send_from_directory(ROOT / "static", "logo.png")
+
+
 @app.get("/fonts/<path:name>")
 def fonts(name):
     return send_from_directory(ROOT / "fonts", name)

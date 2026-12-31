@@ -5,8 +5,8 @@
 :root{--red:#FF2B2B;--ink:#111;--mute:#5c5c5c;--line:#d9d9d9;--grey:#f1f1f1}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--grey)}
-header{background:#fff;border-bottom:3px solid var(--red);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3}
-h1{font-size:21px;font-weight:300;margin:0;flex:1}h1 b{font-weight:700}a{color:var(--ink)}
+header{background:#fff;border-bottom:3px solid var(--red);padding:8px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3}
+h1{font-size:21px;font-weight:300;margin:0;flex:1;display:flex;align-items:center;gap:16px;white-space:nowrap}h1 img{height:52px;width:auto;display:block}h1 span{border-left:1px solid #bbb;padding-left:16px}a{color:var(--ink)}
 .new{background:var(--red);color:#111;font-weight:700;padding:9px 16px;text-decoration:none}.new:hover{background:#ff5050}
 :focus-visible{outline:3px solid #111;outline-offset:2px}
 main{max-width:1100px;margin:0 auto;padding:28px 24px 80px}
@@ -27,7 +27,7 @@ summary{padding:12px 16px;cursor:pointer;font-weight:600}summary span{font-weigh
 header a:not(.new){color:var(--ink);background:#fff;border:1px solid var(--ink);padding:8px 14px;text-decoration:none;white-space:nowrap}header a:not(.new):hover{background:var(--grey)}
 @media(max-width:700px){header{flex-wrap:wrap;gap:10px}}
 select,input[type=file]{font:inherit;padding:8px 10px;border:1px solid #888;border-radius:0;width:100%;display:block;margin-top:4px;background:#fff}form{grid-template-columns:1fr 1fr 1fr}form .tick{font-weight:400;display:flex;gap:8px;align-items:center}form p{grid-column:1/-1;font-size:14px}@media(max-width:700px){form{grid-template-columns:1fr}}</style></head><body>
-<header><h1><b>HTL</b> TDS Builder</h1><a href="/">All TDS</a><a href="/library">TDS library</a><a class="new" href="/new">New TDS</a></header>
+<header><h1><img src="/logo.png" alt="HTL, Raising the Standards" width="363" height="133"><span>TDS Builder</span></h1><a href="/">All TDS</a><a href="/library">TDS library</a><a class="new" href="/new">New TDS</a></header>
 <main><h2>Template library</h2><p id="sum">Loading…</p>
 <form id="add"><h3>Add a template</h3><label>Template from<select id="type" required></select></label><label>Name<input type="text" id="name" maxlength="60" required autocomplete="off" placeholder="Client or project name"></label><label>File<input type="file" id="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></label><label class="tick"><input type="checkbox" id="first" checked>Save only the first page</label><span></span><button>Upload template</button><p>Use a blank form. If you upload a filled one, its old details will show in every new TDS.</p></form>
 <div class="tools"><input type="search" id="q" placeholder="Search templates" aria-label="Search templates"></div><div id="list"></div></main>

@@ -5,8 +5,8 @@
 :root{--red:#FF2B2B;--ink:#111;--mute:#5c5c5c;--line:#d9d9d9;--grey:#f1f1f1}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--grey)}
-header{background:#fff;border-bottom:3px solid var(--red);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3}
-h1{font-size:21px;font-weight:300;margin:0;flex:1}h1 b{font-weight:700}a{color:var(--ink)}
+header{background:#fff;border-bottom:3px solid var(--red);padding:8px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3}
+h1{font-size:21px;font-weight:300;margin:0;flex:1;display:flex;align-items:center;gap:16px;white-space:nowrap}h1 img{height:52px;width:auto;display:block}h1 span{border-left:1px solid #bbb;padding-left:16px}a{color:var(--ink)}
 .new{background:var(--red);color:#111;font-weight:700;padding:9px 16px;text-decoration:none}.new:hover{background:#ff5050}
 :focus-visible{outline:3px solid #111;outline-offset:2px}
 main{max-width:1100px;margin:0 auto;padding:28px 24px 80px}
@@ -27,7 +27,7 @@ summary{padding:12px 16px;cursor:pointer;font-weight:600}summary span{font-weigh
 header a:not(.new){color:var(--ink);background:#fff;border:1px solid var(--ink);padding:8px 14px;text-decoration:none;white-space:nowrap}header a:not(.new):hover{background:var(--grey)}
 @media(max-width:700px){header{flex-wrap:wrap;gap:10px}}
 </style></head><body>
-<header><h1><b>HTL</b> TDS Builder</h1><a href="/">All TDS</a><a href="/templates">Template library</a><a class="new" href="/new">New TDS</a></header>
+<header><h1><img src="/logo.png" alt="HTL, Raising the Standards" width="363" height="133"><span>TDS Builder</span></h1><a href="/">All TDS</a><a href="/templates">Template library</a><a class="new" href="/new">New TDS</a></header>
 <main><h2>TDS library</h2><p id="sum">Loading…</p>
 <form id="add"><h3>Add a product or make</h3><label>Product type<input type="text" id="np" list="types" autocomplete="off" required maxlength="50"></label><datalist id="types"></datalist><label>Make<input type="text" id="nm" list="makes" autocomplete="off" required maxlength="50"></label><datalist id="makes"></datalist><button>Add</button></form>
 <div class="tools"><input type="search" id="q" placeholder="Search product or make" aria-label="Search product or make"><label><input type="checkbox" id="miss">Only show makes with no TDS</label></div>

@@ -5,13 +5,13 @@
 :root{--red:#FF2B2B;--ink:#111;--mute:#5c5c5c;--line:#d9d9d9;--grey:#f1f1f1}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--grey)}
-header{background:#fff;border-bottom:3px solid var(--red);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3}
-h1{font-size:21px;font-weight:300;margin:0;flex:1}h1 b{font-weight:700}a{color:var(--ink)}
+header{background:#fff;border-bottom:3px solid var(--red);padding:8px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3}
+h1{font-size:21px;font-weight:300;margin:0;flex:1;display:flex;align-items:center;gap:16px;white-space:nowrap}h1 img{height:52px;width:auto;display:block}h1 span{border-left:1px solid #bbb;padding-left:16px}a{color:var(--ink)}
 .new{background:var(--red);color:#111;font-weight:700;padding:9px 16px;text-decoration:none}.new:hover{background:#ff5050}
 :focus-visible{outline:3px solid #111;outline-offset:2px}
 main{max-width:1100px;margin:0 auto;padding:28px 24px 80px}
 h2{font-size:18px;margin:0 0 4px}p{margin:0;color:var(--mute)}
-form{background:#fff;border:1px solid var(--line);padding:16px;margin:20px 0;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+form{background:#fff;border:1px solid var(--line);padding:16px;margin:20px 0;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
 form h3{grid-column:1/-1;margin:0;font-size:15px}
 label{font-size:14px;font-weight:600}
 input[type=text],input[type=search]{font:inherit;padding:8px 10px;border:1px solid #888;border-radius:0;width:100%;display:block}label input[type=text]{margin-top:4px}
@@ -27,25 +27,25 @@ summary{padding:12px 16px;cursor:pointer;font-weight:600}summary span{font-weigh
 header a:not(.new){color:var(--ink);background:#fff;border:1px solid var(--ink);padding:8px 14px;text-decoration:none;white-space:nowrap}header a:not(.new):hover{background:var(--grey)}
 @media(max-width:700px){header{flex-wrap:wrap;gap:10px}}
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{font-size:13px;color:var(--mute)}td button{padding:5px 10px;font-size:14px;margin:2px 6px 2px 0}
-label input[type=email]{font:inherit;padding:8px 10px;border:1px solid #888;width:100%;display:block;margin-top:4px;border-radius:0}
+label input[type=text]{font:inherit;padding:8px 10px;border:1px solid #888;width:100%;display:block;margin-top:4px;border-radius:0}
 #temp{background:#fff;border:2px solid var(--red);padding:16px;margin-bottom:20px}#temp code{font-size:20px;display:inline-block;margin:8px 12px 8px 0;user-select:all}
 @media(max-width:700px){thead{display:none}tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}td{display:block;border:0;padding:3px 14px}}
 </style></head><body>
-<header><h1><b>HTL</b> TDS Builder</h1><a href="/">All TDS</a><a href="/library">TDS library</a><a href="/templates">Template library</a></header>
+<header><h1><img src="/logo.png" alt="HTL, Raising the Standards" width="363" height="133"><span>TDS Builder</span></h1><a href="/">All TDS</a><a href="/library">TDS library</a><a href="/templates">Template library</a></header>
 <main><h2>Users</h2><p>Only you, the admin, can see this page. Users can make TDS and add to the library.</p>
-<form id="add"><h3>Add a user</h3><label>Full name<input type="text" id="n" required maxlength="80" autocomplete="off"></label><label>Work email<input type="email" id="e" required autocomplete="off"></label><button>Add user</button></form>
+<form id="add"><h3>Add a user</h3><label>Name (they sign in with this)<input type="text" id="n" required maxlength="40" autocomplete="off" spellcheck="false"></label><button>Add user</button></form>
 <div id="temp" role="status" hidden></div>
-<table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></main><div id="msg" role="status" hidden></div>
+<table><thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></main><div id="msg" role="status" hidden></div>
 <script>
 const $=s=>document.querySelector(s);let timer;
 function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
 function say(t){clearTimeout(timer);$('#msg').textContent=t;$('#msg').hidden=!t;timer=setTimeout(()=>$('#msg').hidden=true,7000)}
 async function api(u,b){let r;try{r=await fetch(u,b&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})}catch{throw Error('The tool is not responding. Check that it is still running.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Something went wrong. Please try again.');return j}
 function temp(r){const c=el('button',{textContent:'Copy',onclick(){navigator.clipboard.writeText(r.password).then(()=>say('Copied.'),()=>say('Select the password and copy it.'))}});
- $('#temp').replaceChildren(el('b',{textContent:`Temporary password for ${r.name}`}),el('div',{},el('code',{textContent:r.password}),c),el('p',{textContent:`Give it to them privately. They sign in with ${r.email} and then choose their own. It is shown only once.`}));$('#temp').hidden=false;$('#temp').scrollIntoView({block:'center'})}
-async function load(){try{const all=await api('/api/users');$('tbody').replaceChildren(...all.map(u=>el('tr',{},el('td',{textContent:u.name}),el('td',{textContent:u.email}),el('td',{textContent:u.role=='admin'?'Admin':'User'}),el('td',{textContent:u.temporary?'Has not signed in with own password yet':'Active'}),
- u.role=='admin'?el('td',{},el('a',{href:'/password',textContent:'Change my password'})):el('td',{},el('button',{textContent:'Reset password',async onclick(){if(!confirm(`Reset the password for ${u.name}? Their current one will stop working.`))return;try{temp(await api('/api/users/reset',{email:u.email}));load()}catch(x){say(x.message)}}}),
-  el('button',{textContent:'Remove',async onclick(){if(!confirm(`Remove ${u.name}? They will be signed out. The TDS they made will stay.`))return;try{await api('/api/users/remove',{email:u.email});$('#temp').hidden=true;await load();say(u.name+' removed.')}catch(x){say(x.message)}}})))))}catch(x){say(x.message)}}
-$('#add').onsubmit=async e=>{e.preventDefault();try{temp(await api('/api/users',{name:$('#n').value,email:$('#e').value}));e.target.reset();load()}catch(x){say(x.message)}};
+ $('#temp').replaceChildren(el('b',{textContent:`Temporary password for ${r.name}`}),el('div',{},el('code',{textContent:r.password}),c),el('p',{textContent:`Give it to them privately. Their username is ${r.name}. They sign in with it and then choose their own. It is shown only once.`}));$('#temp').hidden=false;$('#temp').scrollIntoView({block:'center'})}
+async function load(){try{const all=await api('/api/users');$('tbody').replaceChildren(...all.map(u=>el('tr',{},el('td',{textContent:u.role=='admin'?'admin':u.name}),el('td',{textContent:u.role=='admin'?'Admin':'User'}),el('td',{textContent:u.temporary?'Has not signed in with own password yet':'Active'}),
+ u.role=='admin'?el('td',{},el('a',{href:'/password',textContent:'Change my password'})):el('td',{},el('button',{textContent:'Reset password',async onclick(){if(!confirm(`Reset the password for ${u.name}? Their current one will stop working.`))return;try{temp(await api('/api/users/reset',{username:u.username}));load()}catch(x){say(x.message)}}}),
+  el('button',{textContent:'Remove',async onclick(){if(!confirm(`Remove ${u.name}? They will be signed out. The TDS they made will stay.`))return;try{await api('/api/users/remove',{username:u.username});$('#temp').hidden=true;await load();say(u.name+' removed.')}catch(x){say(x.message)}}})))))}catch(x){say(x.message)}}
+$('#add').onsubmit=async e=>{e.preventDefault();try{temp(await api('/api/users',{name:$('#n').value}));e.target.reset();load()}catch(x){say(x.message)}};
 load();
 </script><script src="/nav.js"></script></body></html>
